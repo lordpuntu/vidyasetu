@@ -1,0 +1,39 @@
+# Environments & Secrets
+.env
+.env.local
+*.env
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyd
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs & temp files
+logs/
+*.log
+
+# Storage & user uploads
+storage/ebooks/*
+storage/videos/*
+storage/audio/*
+storage/thumbnails/*
+storage/profiles/*
+storage/worksheets/*
+!storage/ebooks/.gitkeep
+!storage/videos/.gitkeep
+!storage/audio/.gitkeep
+!storage/thumbnails/.gitkeep
+!storage/profiles/.gitkeep
+!storage/worksheets/.gitkeep
+
+# IDEs & editors
+.vscode/
+.idea/
+*.swp
+*.swo

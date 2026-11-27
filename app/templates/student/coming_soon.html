@@ -1,0 +1,18 @@
+{% extends "student/base_student.html" %}
+{% block title %}{{ feature }}{% endblock %}
+{% block content %}
+<div class="vs-page-header">
+  <h1 class="vs-page-title">{{ feature }}</h1>
+</div>
+<div class="vs-card">
+  <div class="vs-card-body coming-soon-card">
+    <span class="icon">🚧</span>
+    <h3>Coming in Phase {{ phase }}</h3>
+    <p>
+      <strong>{{ feature }}</strong> is being built and will be available soon.
+      This feature is part of the Phase {{ phase }} development roadmap.
+    </p>
+    <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline">← Back to Dashboard</a>
+  </div>
+</div>
+{% endblock %}

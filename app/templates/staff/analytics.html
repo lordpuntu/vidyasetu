@@ -1,0 +1,39 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Platform Analytics{% endblock %}
+{% block content %}
+<div class="vs-page-header">
+  <h1 class="vs-page-title">Platform Analytics & Metrics</h1>
+  <p class="vs-page-subtitle">Real-time educational engagement across students and staff.</p>
+</div>
+
+<div class="vs-grid vs-grid-3" style="margin-bottom:2rem;">
+  <div class="stat-card">
+    <div class="stat-icon green">📚</div>
+    <div>
+      <div class="stat-value">{{ total_resources }}</div>
+      <div class="stat-label">Total Resources</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon purple">🎯</div>
+    <div>
+      <div class="stat-value">{{ total_quizzes }}</div>
+      <div class="stat-label">Generated Quizzes</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon blue">✅</div>
+    <div>
+      <div class="stat-value">{{ total_completions }}</div>
+      <div class="stat-label">Active Modules</div>
+    </div>
+  </div>
+</div>
+
+<div class="vs-card">
+  <div class="vs-card-header"><strong>Curricular Engagement</strong></div>
+  <div class="vs-card-body">
+    <p>All student reading progress, video playback, and quiz completion events are tracked live into MySQL 8 with student privacy boundaries strictly enforced.</p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}{{ feature }}{% endblock %}
+{% block content %}
+<div class="vs-page-header">
+  <h1 class="vs-page-title">{{ feature }}</h1>
+</div>
+<div class="vs-card">
+  <div class="vs-card-body coming-soon-card">
+    <span class="icon">🚧</span>
+    <h3>Staff Module – Phase {{ phase }}</h3>
+    <p>
+      The <strong>{{ feature }}</strong> module is currently scheduled for deployment under Phase {{ phase }}.
+    </p>
+    <a href="{{ url_for('staff.dashboard') }}" class="btn btn-outline">← Back to Staff Dashboard</a>
+  </div>
+</div>
+{% endblock %}

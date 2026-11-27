@@ -1,0 +1,69 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="vs-page-header">
+  <h1 class="vs-page-title">Staff Profile</h1>
+  <p class="vs-page-subtitle">View your staff account details and system role permissions.</p>
+</div>
+
+<div class="vs-grid vs-grid-2" style="gap:1.5rem;align-items:start;">
+  <div class="vs-card">
+    <div class="vs-card-header"><strong>Staff Information</strong></div>
+    <div class="vs-card-body">
+      <div style="display:flex;align-items:center;gap:1.25rem;margin-bottom:1.5rem;">
+        <div class="vs-avatar vs-avatar-xl vs-avatar-purple">{{ user.initials }}</div>
+        <div>
+          <div style="font-size:1.25rem;font-weight:700;color:#111827;">{{ user.full_name }}</div>
+          <div style="color:#6B7280;font-size:0.9375rem;">@{{ user.username }}</div>
+          <div class="badge badge-secondary" style="margin-top:0.375rem;">{{ user.role.display_name }}</div>
+        </div>
+      </div>
+
+      <dl style="font-size:0.9375rem;margin:0;">
+        <div style="display:flex;justify-content:space-between;padding:0.75rem 0;border-bottom:1px solid #F3F4F6;">
+          <dt style="color:#6B7280;">Email Address</dt>
+          <dd style="margin:0;font-weight:500;color:#111827;">{{ user.email }}</dd>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.75rem 0;border-bottom:1px solid #F3F4F6;">
+          <dt style="color:#6B7280;">Staff Level</dt>
+          <dd style="margin:0;font-weight:500;color:#111827;">{{ user.role.display_name }}</dd>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.75rem 0;border-bottom:1px solid #F3F4F6;">
+          <dt style="color:#6B7280;">Preferred Language</dt>
+          <dd style="margin:0;font-weight:500;color:#111827;">{{ user.preferred_language | upper }}</dd>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.75rem 0;">
+          <dt style="color:#6B7280;">Member Since</dt>
+          <dd style="margin:0;font-weight:500;color:#111827;">{{ user.created_at.strftime('%d %B %Y') }}</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="vs-card">
+    <div class="vs-card-header"><strong>Assigned Permissions</strong></div>
+    <div class="vs-card-body">
+      <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0.75rem;font-size:0.9375rem;">
+        <li style="display:flex;align-items:center;gap:0.5rem;">
+          <span style="color:#059669;">✔</span> Access to Unified Staff Portal
+        </li>
+        <li style="display:flex;align-items:center;gap:0.5rem;">
+          <span style="color:#059669;">✔</span> Upload & Manage Educational Resources
+        </li>
+        <li style="display:flex;align-items:center;gap:0.5rem;">
+          <span style="color:{{ '#059669' if user.has_role('school_admin', 'super_admin') else '#9CA3AF' }};">
+            {{ '✔' if user.has_role('school_admin', 'super_admin') else '✖' }}
+          </span>
+          Resource Approval & School-level Management
+        </li>
+        <li style="display:flex;align-items:center;gap:0.5rem;">
+          <span style="color:{{ '#059669' if user.is_super_admin else '#9CA3AF' }};">
+            {{ '✔' if user.is_super_admin else '✖' }}
+          </span>
+          Super Administrator Global Platform Control & Audit Logs
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

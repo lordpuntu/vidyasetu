@@ -1,0 +1,63 @@
+{% extends "student/base_student.html" %}
+{% block title %}Quiz Results & Explanations{% endblock %}
+{% block content %}
+<div class="vs-page-header">
+  <h1 class="vs-page-title">Assessment Results & Explanations</h1>
+  <p class="vs-page-subtitle">{{ attempt.quiz.title if attempt.quiz else 'Assessment Review' }}</p>
+</div>
+
+<!-- Score Summary Card -->
+<div class="vs-card" style="margin-bottom:2rem;text-align:center;padding:2.5rem 1.5rem;">
+  <div style="font-size:3.5rem;margin-bottom:0.5rem;">
+    {{ '🎉' if attempt.passed else '📚' }}
+  </div>
+  <h2 style="font-size:2.25rem;font-weight:800;color:{{ '#059669' if attempt.passed else '#D97706' }};margin:0 0 0.5rem;">
+    {{ attempt.percentage }}%
+  </h2>
+  <div style="font-size:1.1rem;color:#4B5563;margin-bottom:1.5rem;">
+    You scored <strong>{{ attempt.score }}</strong> out of <strong>{{ attempt.total_score }}</strong> marks.
+    {% if attempt.passed %}
+      <span class="badge badge-success">Passed</span>
+    {% else %}
+      <span class="badge badge-warning">Needs Revision</span>
+    {% endif %}
+  </div>
+  <div>
+    <a href="{{ url_for('student.quizzes') }}" class="btn btn-primary">Take Another Quiz</a>
+    <a href="{{ url_for('student.progress') }}" class="btn btn-outline-gray" style="margin-left:0.5rem;">View Learning Progress</a>
+  </div>
+</div>
+
+<!-- Question Breakdown with Explanations -->
+<h3 style="font-size:1.25rem;font-weight:700;margin-bottom:1rem;color:#111827;">Detailed Question Review & Explanations</h3>
+
+<div style="display:flex;flex-direction:column;gap:1.5rem;">
+  {% for resp in responses %}
+  <div class="vs-card" style="border-left:5px solid {{ '#059669' if resp.is_correct else '#DC2626' }};">
+    <div class="vs-card-header">
+      <strong>Question {{ loop.index }}</strong>
+      <span>
+        {% if resp.is_correct %}
+          <span class="badge badge-success">✓ Correct (+{{ resp.marks_awarded }})</span>
+        {% else %}
+          <span class="badge badge-danger">✗ Incorrect (0 marks)</span>
+        {% endif %}
+      </span>
+    </div>
+    <div class="vs-card-body">
+      <p style="font-size:1.05rem;font-weight:600;margin-bottom:1rem;color:#111827;">
+        {{ resp.question.prompt }}
+      </p>
+
+      <div style="font-size:0.9375rem;margin-bottom:1rem;">
+        <div><strong>Your Choice:</strong> {{ resp.selected_option.option_text if resp.selected_option else 'No answer provided' }}</div>
+      </div>
+
+      <div style="background:#F0FDF4;border:1px solid #BBF7D0;padding:1rem;border-radius:8px;font-size:0.9375rem;color:#166534;">
+        <strong>💡 Explanation:</strong> {{ resp.question.explanation }}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

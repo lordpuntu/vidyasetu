@@ -1,0 +1,30 @@
+{% extends "student/base_student.html" %}
+{% block title %}Video Lectures{% endblock %}
+{% block content %}
+<div class="vs-page-header">
+  <h1 class="vs-page-title">Video Lectures</h1>
+  <p class="vs-page-subtitle">Watch chapter-wise explanations and step-by-step problem breakdowns.</p>
+</div>
+
+<div class="vs-grid vs-grid-3" style="gap:1.5rem;">
+  {% for v in videos %}
+  <div class="vs-card">
+    <div style="position:relative;background:#000;border-radius:12px 12px 0 0;overflow:hidden;">
+      <video width="100%" height="180" controls poster="https://via.placeholder.com/400x225/1E3A8A/FFFFFF?text=Video+Lecture">
+        <source src="{{ v.video_url }}" type="video/mp4">
+        Your browser does not support HTML5 video.
+      </video>
+    </div>
+    <div class="vs-card-body">
+      <span class="badge badge-primary" style="margin-bottom:0.5rem;">Class {{ v.class_id }} &bull; {{ v.language | upper }}</span>
+      <h3 style="font-size:1.05rem;font-weight:700;margin:0 0 0.5rem;color:#111827;">{{ v.title }}</h3>
+      <p style="font-size:0.875rem;color:#6B7280;margin-bottom:1rem;">{{ v.description }}</p>
+    </div>
+  </div>
+  {% else %}
+  <div style="grid-column:1/-1;text-align:center;padding:3rem;background:#fff;border-radius:12px;">
+    <h3>No video lectures available for this category yet.</h3>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

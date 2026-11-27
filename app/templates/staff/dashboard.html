@@ -1,0 +1,104 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Staff Dashboard{% endblock %}
+{% block content %}
+<div class="vs-page-header">
+  <h1 class="vs-page-title">Staff Dashboard</h1>
+  <p class="vs-page-subtitle">
+    {{ current_user.role.display_name }} Portal &mdash; Logged in as {{ current_user.full_name }}
+  </p>
+</div>
+
+<!-- Stats (super admin) -->
+{% if current_user.is_super_admin %}
+<div class="vs-grid vs-grid-4" style="margin-bottom:2rem;">
+  <div class="stat-card">
+    <div class="stat-icon blue">👥</div>
+    <div>
+      <div class="stat-value">{{ stats.total_users | default(0) }}</div>
+      <div class="stat-label">Active Users</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon purple">🎓</div>
+    <div>
+      <div class="stat-value">{{ stats.total_students | default(0) }}</div>
+      <div class="stat-label">Students</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green">👨‍🏫</div>
+    <div>
+      <div class="stat-value">{{ stats.total_teachers | default(0) }}</div>
+      <div class="stat-label">Teachers</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon amber">🏫</div>
+    <div>
+      <div class="stat-value">{{ stats.total_schools | default(0) }}</div>
+      <div class="stat-label">Active Schools</div>
+    </div>
+  </div>
+</div>
+{% elif current_user.is_school_admin %}
+<div class="vs-grid vs-grid-3" style="margin-bottom:2rem;">
+  <div class="stat-card">
+    <div class="stat-icon blue">🏫</div>
+    <div>
+      <div class="stat-value">{{ stats.assigned_schools | default(0) }}</div>
+      <div class="stat-label">Assigned Schools</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Quick actions -->
+<div class="vs-grid vs-grid-3" style="gap:1.25rem;">
+  <a href="{{ url_for('staff.resources') }}" style="text-decoration:none;">
+    <div class="vs-card" style="padding:1.5rem;text-align:center;">
+      <div style="font-size:2rem;margin-bottom:0.5rem;">📚</div>
+      <strong>Resource Management</strong>
+      <p style="font-size:0.875rem;color:#6B7280;margin:0.25rem 0 0;">Upload and manage educational content</p>
+    </div>
+  </a>
+  <a href="{{ url_for('staff.translations') }}" style="text-decoration:none;">
+    <div class="vs-card" style="padding:1.5rem;text-align:center;">
+      <div style="font-size:2rem;margin-bottom:0.5rem;">🌐</div>
+      <strong>Translation Review</strong>
+      <p style="font-size:0.875rem;color:#6B7280;margin:0.25rem 0 0;">Review translated educational content</p>
+    </div>
+  </a>
+  {% if current_user.has_role('school_admin', 'super_admin') %}
+  <a href="{{ url_for('staff.analytics') }}" style="text-decoration:none;">
+    <div class="vs-card" style="padding:1.5rem;text-align:center;">
+      <div style="font-size:2rem;margin-bottom:0.5rem;">📊</div>
+      <strong>Analytics</strong>
+      <p style="font-size:0.875rem;color:#6B7280;margin:0.25rem 0 0;">Platform usage and learning data</p>
+    </div>
+  </a>
+  {% endif %}
+  {% if current_user.is_super_admin %}
+  <a href="{{ url_for('staff.users') }}" style="text-decoration:none;">
+    <div class="vs-card" style="padding:1.5rem;text-align:center;">
+      <div style="font-size:2rem;margin-bottom:0.5rem;">👥</div>
+      <strong>User Management</strong>
+      <p style="font-size:0.875rem;color:#6B7280;margin:0.25rem 0 0;">Manage all platform users</p>
+    </div>
+  </a>
+  <a href="{{ url_for('staff.audit_logs') }}" style="text-decoration:none;">
+    <div class="vs-card" style="padding:1.5rem;text-align:center;">
+      <div style="font-size:2rem;margin-bottom:0.5rem;">📋</div>
+      <strong>Audit Logs</strong>
+      <p style="font-size:0.875rem;color:#6B7280;margin:0.25rem 0 0;">Review platform activity logs</p>
+    </div>
+  </a>
+  <a href="{{ url_for('staff.curriculum') }}" style="text-decoration:none;">
+    <div class="vs-card" style="padding:1.5rem;text-align:center;">
+      <div style="font-size:2rem;margin-bottom:0.5rem;">📋</div>
+      <strong>Curriculum</strong>
+      <p style="font-size:0.875rem;color:#6B7280;margin:0.25rem 0 0;">Manage classes and subjects</p>
+    </div>
+  </a>
+  {% endif %}
+</div>
+{% endblock %}

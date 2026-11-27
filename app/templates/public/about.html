@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}About VidyaSetu{% endblock %}
+{% block content %}
+<section class="vs-hero" style="padding:3rem 1.5rem;">
+  <h1 class="vs-hero-title" style="font-size:2.25rem;">About VidyaSetu</h1>
+  <p class="vs-hero-subtitle">An independent digital learning platform for every student.</p>
+</section>
+<section class="section">
+  <div class="container" style="max-width:800px;">
+    <div class="vs-card">
+      <div class="vs-card-body" style="font-size:1.0625rem;line-height:1.8;color:#374151;">
+        <h2 style="font-size:1.5rem;font-weight:700;color:#111827;margin-bottom:1rem;">Our Mission</h2>
+        <p>VidyaSetu is an independent digital learning platform built to help students from Classes 1 to 12 access high-quality educational resources regardless of their location, language or economic background.</p>
+        <p>We believe every student deserves access to well-organised study materials, engaging video lessons, intelligent tutoring and meaningful assessments — without barriers.</p>
+
+        <h2 style="font-size:1.5rem;font-weight:700;color:#111827;margin-top:2rem;margin-bottom:1rem;">What VidyaSetu Offers</h2>
+        <ul style="line-height:2;">
+          <li>A comprehensive digital library — textbooks, notes, worksheets, previous papers</li>
+          <li>Video lectures organised by class, subject, chapter and topic</li>
+          <li>AI-powered tutoring that explains concepts in simple language</li>
+          <li>Personalised quizzes generated from modules the student has actually completed</li>
+          <li>Audio learning with text-to-speech and voice query support</li>
+          <li>Full support for English, Kannada, Hindi, Telugu and Tamil</li>
+          <li>Progress tracking so students can resume exactly where they stopped</li>
+        </ul>
+
+        <h2 style="font-size:1.5rem;font-weight:700;color:#111827;margin-top:2rem;margin-bottom:1rem;">Community Contributions</h2>
+        <p>Qualified teachers and educators can contribute resources through the staff portal. All contributions go through an approval review before they reach students — ensuring quality and accuracy.</p>
+
+        <h2 style="font-size:1.5rem;font-weight:700;color:#111827;margin-top:2rem;margin-bottom:1rem;">Independence</h2>
+        <p>VidyaSetu is an independent platform. It is not affiliated with, endorsed by or associated with any government body, curriculum board or official educational institution. All educational content is independently curated and peer-reviewed by our contributor community.</p>
+
+        <div class="text-center mt-4">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Join VidyaSetu Today</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

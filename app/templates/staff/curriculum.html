@@ -1,0 +1,51 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Curriculum Management{% endblock %}
+{% block content %}
+<div class="vs-page-header">
+  <h1 class="vs-page-title">Curriculum & Learning Modules</h1>
+  <p class="vs-page-subtitle">Configure academic syllabus, learning objectives, and quiz qualification rules.</p>
+</div>
+
+<div class="vs-card">
+  <div class="vs-card-header">
+    <strong>Configured Learning Modules ({{ modules | length }})</strong>
+  </div>
+  <div class="vs-table-wrapper">
+    <table class="vs-table">
+      <thead>
+        <tr>
+          <th>Module Code</th>
+          <th>Title & Chapter</th>
+          <th>Objectives</th>
+          <th>Reading / Video Req</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in modules %}
+        <tr>
+          <td><code>{{ m.code }}</code></td>
+          <td>
+            <strong>{{ m.title }}</strong>
+            <div style="font-size:0.75rem;color:#6B7280;">{{ m.chapter.title if m.chapter else 'General' }}</div>
+          </td>
+          <td style="font-size:0.875rem;">{{ m.summary[:80] if m.summary else '—' }}</td>
+          <td style="font-size:0.8125rem;">
+            {{ m.required_reading_pages }} pages &bull; {{ m.required_video_minutes }} min
+          </td>
+          <td>
+            {% if m.is_active %}
+              <span class="badge badge-success">Active</span>
+            {% else %}
+              <span class="badge badge-gray">Draft</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align:center;padding:2rem;">No modules found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

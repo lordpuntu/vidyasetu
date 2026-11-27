@@ -1,0 +1,104 @@
+{% extends "student/base_student.html" %}
+{% block title %}Smart Quizzes & Assessments{% endblock %}
+{% block content %}
+<div class="vs-page-header">
+  <h1 class="vs-page-title">Personalized Quizzes 📝</h1>
+  <p class="vs-page-subtitle">Test your retention with AI-generated quizzes. Quizzes unlock exclusively after module completion.</p>
+</div>
+
+<!-- Available Modules & Eligibility Section -->
+<div class="vs-card" style="margin-bottom:2rem;">
+  <div class="vs-card-header">
+    <strong>Module Learning & Quiz Eligibility (Class {{ school_class.class_number }})</strong>
+  </div>
+  <div class="vs-table-wrapper">
+    <table class="vs-table">
+      <thead>
+        <tr>
+          <th>Module Title</th>
+          <th>Chapter / Subject</th>
+          <th>Completion Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in modules %}
+        {% set is_comp = m.id in completed_module_ids %}
+        <tr>
+          <td><strong>{{ m.title }}</strong></td>
+          <td>{{ m.chapter.subject.name if m.chapter and m.chapter.subject else 'General' }} &bull; {{ m.chapter.title if m.chapter else '' }}</td>
+          <td>
+            {% if is_comp %}
+              <span class="badge badge-success">✓ Completed</span>
+            {% else %}
+              <span class="badge badge-gray">Incomplete</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if is_comp %}
+              <a href="{{ url_for('student.generate_quiz', module_id=m.id) }}" class="btn btn-primary btn-sm">
+                Generate Quiz 🎯
+              </a>
+            {% else %}
+              <form method="POST" action="{{ url_for('student.mark_module_completed', module_id=m.id) }}" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-outline btn-sm">
+                  Mark Finished & Unlock Quiz
+                </button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" style="text-align:center;padding:2rem;">No modules available.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Past Attempts -->
+<div class="vs-card">
+  <div class="vs-card-header">
+    <strong>Recent Quiz Results & Analysis</strong>
+  </div>
+  <div class="vs-table-wrapper">
+    <table class="vs-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Quiz Title</th>
+          <th>Score</th>
+          <th>Percentage</th>
+          <th>Status</th>
+          <th>Review</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in attempts %}
+        <tr>
+          <td>{{ a.completed_at.strftime('%d %b %Y, %I:%M %p') if a.completed_at else '—' }}</td>
+          <td><strong>{{ a.quiz.title if a.quiz else 'Assessment' }}</strong></td>
+          <td>{{ a.score }} / {{ a.total_score }}</td>
+          <td><strong>{{ a.percentage }}%</strong></td>
+          <td>
+            {% if a.passed %}
+              <span class="badge badge-success">Passed</span>
+            {% else %}
+              <span class="badge badge-danger">Needs Revision</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{{ url_for('student.quiz_result', attempt_id=a.id) }}" class="btn btn-outline-gray btn-sm">
+              Review Answers
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="text-align:center;padding:2rem;color:#6B7280;">No quiz attempts recorded yet. Complete a module above to take your first quiz!</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

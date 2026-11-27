@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+{% block meta_description %}VidyaSetu – A digital learning platform for Classes 1 to 12. Access textbooks, notes, video lessons, AI-powered explanations, quizzes and more.{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ──────────────────────────────────────────────────── -->
+<section class="vs-hero">
+  <div style="position:relative;z-index:1;">
+    <div class="badge badge-secondary" style="margin-bottom:1.25rem;display:inline-flex;">
+      ✨ Free Independent Learning Platform
+    </div>
+    <h1 class="vs-hero-title">
+      Connecting Students to Knowledge,<br/>
+      <span style="color:#FCD34D;">One Lesson at a Time</span>
+    </h1>
+    <p class="vs-hero-subtitle">
+      Quality educational resources for Classes 1–12. Access textbooks, notes, video lessons,
+      AI-powered tutoring, personalized quizzes and audio learning — all in one place.
+    </p>
+    <div class="vs-hero-actions">
+      <a href="{{ url_for('auth.register') }}" class="btn btn-lg" style="background:white;color:#1D4ED8;font-weight:700;">
+        🚀 Start Learning Free
+      </a>
+      <a href="{{ url_for('public.features') }}" class="btn btn-lg btn-outline" style="border-color:rgba(255,255,255,0.5);color:white;">
+        Explore Features
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Stats strip ────────────────────────────────────────────── -->
+<section style="background:white;border-bottom:1px solid #E5E7EB;padding:2rem 1.5rem;">
+  <div class="container">
+    <div class="vs-grid vs-grid-4" style="text-align:center;">
+      <div>
+        <div style="font-size:2rem;font-weight:800;color:#2563EB;">12</div>
+        <div style="color:#6B7280;font-size:0.9375rem;">Classes Covered</div>
+      </div>
+      <div>
+        <div style="font-size:2rem;font-weight:800;color:#7C3AED;">5</div>
+        <div style="color:#6B7280;font-size:0.9375rem;">Languages Supported</div>
+      </div>
+      <div>
+        <div style="font-size:2rem;font-weight:800;color:#059669;">AI</div>
+        <div style="color:#6B7280;font-size:0.9375rem;">Powered Tutoring</div>
+      </div>
+      <div>
+        <div style="font-size:2rem;font-weight:800;color:#D97706;">Free</div>
+        <div style="color:#6B7280;font-size:0.9375rem;">For All Students</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Features ───────────────────────────────────────────────── -->
+<section class="section" style="background:var(--vs-gray-50);">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 style="font-size:2rem;font-weight:800;color:#111827;margin-bottom:0.5rem;">
+        Everything a Student Needs
+      </h2>
+      <p style="color:#6B7280;font-size:1.0625rem;max-width:560px;margin:0 auto;">
+        A complete learning environment designed for Class 1 to 12 students.
+      </p>
+    </div>
+    <div class="vs-grid vs-grid-3" style="gap:1.5rem;">
+      {% set features = [
+        ('📚', 'Digital Library', 'Textbooks, notes, worksheets, previous papers and reference materials organised by class and subject.', '#DBEAFE', '#2563EB'),
+        ('🎥', 'Video Lessons', 'Chapter-wise video lectures with continue-watching and progress tracking.', '#EDE9FE', '#7C3AED'),
+        ('🤖', 'AI Tutor', 'Ask questions and get step-by-step explanations in your preferred language.', '#D1FAE5', '#059669'),
+        ('📝', 'Smart Quizzes', 'AI-generated quizzes based on what you have actually studied. No guessing — only relevant questions.', '#FEF3C7', '#D97706'),
+        ('🔊', 'Audio Learning', 'Listen to lessons and ask questions using your voice. Full Text-to-Speech and Speech-to-Text support.', '#FCE7F3', '#DB2777'),
+        ('📊', 'Track Progress', 'See your completion status, quiz scores and weak topics. Resume exactly where you left off.', '#CFFAFE', '#0891B2'),
+        ('🌐', '5 Languages', 'Full support for English, Kannada, Hindi, Telugu and Tamil — interface and content.', '#FEE2E2', '#DC2626'),
+        ('🔖', 'Bookmarks', 'Save any resource and return to it instantly from your personal bookmark list.', '#F3E8FF', '#9333EA'),
+        ('🏫', 'School Management', 'Teachers upload and submit resources. Administrators review and approve before publishing.', '#ECFDF5', '#065F46'),
+      ] %}
+      {% for icon, title, desc, bg, color in features %}
+      <div class="feature-card">
+        <div class="feature-icon" style="background:{{ bg }};color:{{ color }};">{{ icon }}</div>
+        <h3>{{ title }}</h3>
+        <p>{{ desc }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── Language support strip ─────────────────────────────────── -->
+<section class="section" style="background:white;">
+  <div class="container text-center">
+    <h2 style="font-size:1.75rem;font-weight:800;color:#111827;margin-bottom:0.5rem;">
+      Learn in Your Language
+    </h2>
+    <p style="color:#6B7280;margin-bottom:2rem;">Platform available in five Indian languages.</p>
+    <div style="display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;">
+      {% for lang, label, script in [('en', 'English', 'English'), ('kn', 'Kannada', 'ಕನ್ನಡ'), ('hi', 'Hindi', 'हिन्दी'), ('te', 'Telugu', 'తెలుగు'), ('ta', 'Tamil', 'தமிழ்')] %}
+      <div style="background:#F9FAFB;border:1px solid #E5E7EB;border-radius:12px;padding:1.25rem 2rem;min-width:120px;">
+        <div style="font-size:1.5rem;font-weight:700;color:#2563EB;font-family:'Noto Sans Kannada','Noto Sans Devanagari','Noto Sans Telugu','Noto Sans Tamil',sans-serif;">{{ script }}</div>
+        <div style="font-size:0.875rem;color:#6B7280;margin-top:0.25rem;">{{ label }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ─────────────────────────────────────────────────────── -->
+<section class="section" style="background:linear-gradient(135deg,#1E3A8A,#2563EB);">
+  <div class="container text-center" style="color:white;">
+    <h2 style="font-size:2rem;font-weight:800;margin-bottom:0.75rem;">
+      Ready to Start Learning?
+    </h2>
+    <p style="opacity:0.9;font-size:1.0625rem;margin-bottom:2rem;max-width:480px;margin-left:auto;margin-right:auto;">
+      Join thousands of students already using VidyaSetu.
+      Registration is free and takes less than a minute.
+    </p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <a href="{{ url_for('auth.register') }}" class="btn btn-lg" style="background:white;color:#1D4ED8;font-weight:700;">
+        Create Free Account
+      </a>
+      <a href="{{ url_for('auth.login') }}" class="btn btn-lg btn-outline" style="border-color:rgba(255,255,255,0.5);color:white;">
+        Sign In
+      </a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

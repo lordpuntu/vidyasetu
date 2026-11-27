@@ -1,0 +1,42 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}All Users{% endblock %}
+{% block content %}
+<div class="vs-page-header">
+  <h1 class="vs-page-title">All Users</h1>
+  <p class="vs-page-subtitle">Platform-wide user list (Super Admin view)</p>
+</div>
+<div class="vs-card">
+  <div class="vs-card-header">
+    <strong>Users ({{ users | length }})</strong>
+  </div>
+  <div class="vs-table-wrapper">
+    <table class="vs-table">
+      <thead>
+        <tr>
+          <th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td>{{ u.full_name }}</td>
+          <td><code>@{{ u.username }}</code></td>
+          <td>{{ u.email }}</td>
+          <td><span class="badge badge-{{ 'primary' if u.is_staff else 'gray' }}">{{ u.role.display_name if u.role else '?' }}</span></td>
+          <td>
+            {% if u.is_active %}
+              <span class="badge badge-success">Active</span>
+            {% else %}
+              <span class="badge badge-danger">Inactive</span>
+            {% endif %}
+          </td>
+          <td style="white-space:nowrap;">{{ u.created_at.strftime('%d %b %Y') }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="text-align:center;color:#6B7280;padding:2rem;">No users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

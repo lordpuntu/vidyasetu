@@ -1,0 +1,85 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Resource Management{% endblock %}
+{% block content %}
+<div class="vs-page-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+  <div>
+    <h1 class="vs-page-title">Resource Management</h1>
+    <p class="vs-page-subtitle">Upload, review, and organize educational materials.</p>
+  </div>
+  <div>
+    <a href="{{ url_for('staff.upload_resource') }}" class="btn btn-primary">➕ Upload New Resource</a>
+  </div>
+</div>
+
+<!-- Filter Tabs -->
+<div style="display:flex;gap:0.5rem;margin-bottom:1.5rem;">
+  <a href="{{ url_for('staff.resources', status='all') }}" class="btn btn-sm {% if filter_status=='all' %}btn-primary{% else %}btn-outline-gray{% endif %}">All</a>
+  <a href="{{ url_for('staff.resources', status='pending') }}" class="btn btn-sm {% if filter_status=='pending' %}btn-primary{% else %}btn-outline-gray{% endif %}">Pending Review</a>
+  <a href="{{ url_for('staff.resources', status='approved') }}" class="btn btn-sm {% if filter_status=='approved' %}btn-primary{% else %}btn-outline-gray{% endif %}">Approved</a>
+  <a href="{{ url_for('staff.resources', status='rejected') }}" class="btn btn-sm {% if filter_status=='rejected' %}btn-primary{% else %}btn-outline-gray{% endif %}">Rejected</a>
+</div>
+
+<div class="vs-card">
+  <div class="vs-table-wrapper">
+    <table class="vs-table">
+      <thead>
+        <tr>
+          <th>Title & Class</th>
+          <th>Subject / Type</th>
+          <th>Contributor</th>
+          <th>Status</th>
+          <th>Date</th>
+          {% if current_user.has_role('school_admin', 'super_admin') %}
+          <th>Approval Action</th>
+          {% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in resources %}
+        <tr>
+          <td>
+            <strong>{{ r.title }}</strong>
+            <div style="font-size:0.75rem;color:#6B7280;">Class {{ r.school_class.class_number }} &bull; {{ r.language | upper }}</div>
+          </td>
+          <td>
+            {{ r.subject.name if r.subject else 'General' }}
+            <span class="badge badge-gray" style="margin-left:4px;text-transform:capitalize;">{{ r.resource_type }}</span>
+          </td>
+          <td>{{ r.contributor.full_name if r.contributor else 'Staff' }}</td>
+          <td>
+            {% if r.approval_status == 'approved' %}
+              <span class="badge badge-success">Approved</span>
+            {% elif r.approval_status == 'pending' %}
+              <span class="badge badge-warning">Pending</span>
+            {% else %}
+              <span class="badge badge-danger">Rejected</span>
+            {% endif %}
+          </td>
+          <td style="font-size:0.8125rem;">{{ r.created_at.strftime('%d %b %Y') }}</td>
+          {% if current_user.has_role('school_admin', 'super_admin') %}
+          <td>
+            {% if r.approval_status == 'pending' %}
+            <div style="display:flex;gap:0.5rem;">
+              <form method="POST" action="{{ url_for('staff.review_resource', resource_id=r.id, action='approve') }}" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-primary" style="background:#059669;border-color:#059669;">Approve ✓</button>
+              </form>
+              <form method="POST" action="{{ url_for('staff.review_resource', resource_id=r.id, action='reject') }}" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-gray" style="color:#DC2626;">Reject ✕</button>
+              </form>
+            </div>
+            {% else %}
+            <span style="color:#9CA3AF;font-size:0.8125rem;">Reviewed</span>
+            {% endif %}
+          </td>
+          {% endif %}
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="text-align:center;padding:2rem;">No resources found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

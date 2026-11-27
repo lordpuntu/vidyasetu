@@ -1,0 +1,31 @@
+{% extends "student/base_student.html" %}
+{% block title %}Bookmarks{% endblock %}
+{% block content %}
+<div class="vs-page-header">
+  <h1 class="vs-page-title">Saved Resources</h1>
+  <p class="vs-page-subtitle">Your personal collection of bookmarked textbooks and study notes.</p>
+</div>
+
+<div class="vs-grid vs-grid-3" style="gap:1.5rem;">
+  {% for b in bookmarks %}
+  <div class="vs-card">
+    <div class="vs-card-body">
+      <span class="badge badge-primary" style="margin-bottom:0.5rem;">Class {{ b.resource.school_class.class_number }}</span>
+      <h3 style="font-size:1.1rem;font-weight:700;margin:0 0 0.5rem;color:#111827;">{{ b.resource.title }}</h3>
+      <p style="font-size:0.875rem;color:#6B7280;margin-bottom:1rem;">{{ b.resource.description[:120] }}...</p>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <a href="{{ url_for('student.reader', resource_id=b.resource.id) }}" class="btn btn-primary btn-sm">Read Now 📖</a>
+        <small style="color:#9CA3AF;">Saved {{ b.created_at.strftime('%d %b') }}</small>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div style="grid-column:1/-1;text-align:center;padding:3rem;background:#fff;border-radius:12px;">
+    <div style="font-size:3rem;margin-bottom:0.5rem;">🔖</div>
+    <h3>No saved resources</h3>
+    <p style="color:#6B7280;">When browsing the library, click "Save" to keep items handy here.</p>
+    <a href="{{ url_for('student.library') }}" class="btn btn-primary">Browse Library</a>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

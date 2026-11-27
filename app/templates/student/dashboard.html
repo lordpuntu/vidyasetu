@@ -1,0 +1,146 @@
+{% extends "student/base_student.html" %}
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+<div class="vs-page-header">
+  <h1 class="vs-page-title">Hello, {{ current_user.first_name }}! 👋</h1>
+  <p class="vs-page-subtitle">Welcome to your learning dashboard. Continue where you left off.</p>
+</div>
+
+<!-- ── Quick stats ─────────────────────────────────────────────── -->
+<div class="vs-grid vs-grid-4" style="margin-bottom:2rem;">
+  <div class="stat-card">
+    <div class="stat-icon blue">📚</div>
+    <div>
+      <div class="stat-value">{{ stats.resources_accessed }}</div>
+      <div class="stat-label">Resources Accessed</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon purple">📝</div>
+    <div>
+      <div class="stat-value">{{ stats.quizzes_taken }}</div>
+      <div class="stat-label">Quizzes Taken</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green">✅</div>
+    <div>
+      <div class="stat-value">{{ stats.modules_completed }}</div>
+      <div class="stat-label">Modules Completed</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon amber">⭐</div>
+    <div>
+      <div class="stat-value">{{ stats.avg_score }}</div>
+      <div class="stat-label">Average Score</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Continue learning & Saved ───────────────────────────────── -->
+<div class="vs-grid vs-grid-2" style="gap:1.5rem;margin-bottom:2rem;">
+  <div class="vs-card">
+    <div class="vs-card-header">
+      <div style="display:flex;align-items:center;gap:0.5rem;">
+        <span>▶️</span>
+        <strong>Continue Learning</strong>
+      </div>
+      <a href="{{ url_for('student.library') }}" class="btn btn-outline btn-sm">Browse Library</a>
+    </div>
+    <div class="vs-card-body">
+      {% if last_reading %}
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:1rem;background:#F9FAFB;border-radius:10px;">
+        <div>
+          <span class="badge badge-primary">Reading</span>
+          <h4 style="margin:0.25rem 0 0.5rem;font-size:1rem;color:#111827;">{{ last_reading.resource.title }}</h4>
+          <div style="width:200px;margin-bottom:0.25rem;">
+            <div class="vs-progress"><div class="vs-progress-bar" style="width:{{ last_reading.reading_percentage }}%;"></div></div>
+          </div>
+          <small style="color:#6B7280;">Page {{ last_reading.current_page }} of {{ last_reading.total_pages }} ({{ last_reading.reading_percentage }}%)</small>
+        </div>
+        <a href="{{ url_for('student.reader', resource_id=last_reading.resource_id) }}" class="btn btn-primary btn-sm">Resume 📖</a>
+      </div>
+      {% else %}
+      <div class="coming-soon-card" style="padding:1.5rem 1rem;">
+        <span class="icon">📖</span>
+        <h3 style="font-size:1.1rem;">No recent reading activity</h3>
+        <p>Start reading textbooks and study notes in the digital library.</p>
+        <a href="{{ url_for('student.library') }}" class="btn btn-primary btn-sm">Explore Library</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="vs-card">
+    <div class="vs-card-header">
+      <div style="display:flex;align-items:center;gap:0.5rem;">
+        <span>🔖</span>
+        <strong>Saved Bookmarks</strong>
+      </div>
+      <a href="{{ url_for('student.bookmarks') }}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    <div class="vs-card-body">
+      {% if bookmarks %}
+      <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0.75rem;">
+        {% for b in bookmarks %}
+        <li style="display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;border-bottom:1px solid #F3F4F6;">
+          <div>
+            <div style="font-weight:600;font-size:0.95rem;color:#111827;">{{ b.resource.title }}</div>
+            <small style="color:#6B7280;">{{ b.resource.subject.name if b.resource.subject else '' }}</small>
+          </div>
+          <a href="{{ url_for('student.reader', resource_id=b.resource_id) }}" class="btn btn-outline-gray btn-sm">Open</a>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="coming-soon-card" style="padding:1.5rem 1rem;">
+        <span class="icon">🔖</span>
+        <h3 style="font-size:1.1rem;">No bookmarks saved</h3>
+        <p>Save resources while reading to access them instantly from your dashboard.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- ── Quick Nav Cards ────────────────────────────────────────── -->
+<div class="vs-card">
+  <div class="vs-card-header">
+    <strong>🚀 VidyaSetu Learning Modules</strong>
+  </div>
+  <div class="vs-card-body">
+    <div class="vs-grid vs-grid-4" style="gap:1rem;">
+      <a href="{{ url_for('student.library') }}" style="text-decoration:none;">
+        <div class="vs-card" style="padding:1.25rem;text-align:center;">
+          <div style="font-size:2rem;margin-bottom:0.25rem;">📚</div>
+          <strong>Digital Library</strong>
+          <div style="font-size:0.8rem;color:#6B7280;">Textbooks & notes</div>
+        </div>
+      </a>
+      <a href="{{ url_for('student.videos') }}" style="text-decoration:none;">
+        <div class="vs-card" style="padding:1.25rem;text-align:center;">
+          <div style="font-size:2rem;margin-bottom:0.25rem;">🎥</div>
+          <strong>Video Lessons</strong>
+          <div style="font-size:0.8rem;color:#6B7280;">Chapter explanations</div>
+        </div>
+      </a>
+      <a href="{{ url_for('student.ai_tutor') }}" style="text-decoration:none;">
+        <div class="vs-card" style="padding:1.25rem;text-align:center;">
+          <div style="font-size:2rem;margin-bottom:0.25rem;">🤖</div>
+          <strong>AI Tutor</strong>
+          <div style="font-size:0.8rem;color:#6B7280;">Instant Q&A with RAG</div>
+        </div>
+      </a>
+      <a href="{{ url_for('student.quizzes') }}" style="text-decoration:none;">
+        <div class="vs-card" style="padding:1.25rem;text-align:center;">
+          <div style="font-size:2rem;margin-bottom:0.25rem;">📝</div>
+          <strong>Smart Quizzes</strong>
+          <div style="font-size:0.8rem;color:#6B7280;">Personalized tests</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

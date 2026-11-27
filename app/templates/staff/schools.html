@@ -1,0 +1,30 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}Schools{% endblock %}
+{% block content %}
+<div class="vs-page-header">
+  <h1 class="vs-page-title">Schools</h1>
+</div>
+<div class="vs-card">
+  <div class="vs-card-header">
+    <strong>Schools ({{ schools | length }})</strong>
+  </div>
+  <div class="vs-table-wrapper">
+    <table class="vs-table">
+      <thead><tr><th>Name</th><th>Code</th><th>City</th><th>State</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for s in schools %}
+        <tr>
+          <td>{{ s.name }}</td>
+          <td><code>{{ s.code }}</code></td>
+          <td>{{ s.city or '—' }}</td>
+          <td>{{ s.state or '—' }}</td>
+          <td>{% if s.is_active %}<span class="badge badge-success">Active</span>{% else %}<span class="badge badge-danger">Inactive</span>{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align:center;color:#6B7280;padding:2rem;">No schools found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

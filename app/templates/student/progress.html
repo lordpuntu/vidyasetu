@@ -1,0 +1,94 @@
+{% extends "student/base_student.html" %}
+{% block title %}My Learning Progress{% endblock %}
+{% block content %}
+<div class="vs-page-header">
+  <h1 class="vs-page-title">My Progress & Analytics 📊</h1>
+  <p class="vs-page-subtitle">Track completed modules, reading activity, and quiz performance.</p>
+</div>
+
+<!-- Overview Stats -->
+<div class="vs-grid vs-grid-3" style="gap:1.5rem;margin-bottom:2rem;">
+  <div class="stat-card">
+    <div class="stat-icon green">✅</div>
+    <div>
+      <div class="stat-value">{{ completed_modules | length }}</div>
+      <div class="stat-label">Modules Completed</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon blue">📖</div>
+    <div>
+      <div class="stat-value">{{ reading_history | length }}</div>
+      <div class="stat-label">Resources Read</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon purple">🎯</div>
+    <div>
+      <div class="stat-value">{{ avg_score }}%</div>
+      <div class="stat-label">Average Quiz Score</div>
+    </div>
+  </div>
+</div>
+
+<div class="vs-grid vs-grid-2" style="gap:1.5rem;">
+  <!-- Completed Modules -->
+  <div class="vs-card">
+    <div class="vs-card-header">
+      <strong>Completed Curriculum Modules</strong>
+    </div>
+    <div class="vs-table-wrapper">
+      <table class="vs-table">
+        <thead>
+          <tr><th>Module</th><th>Completed On</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for m in completed_modules %}
+          <tr>
+            <td><strong>{{ m.module.title }}</strong></td>
+            <td>{{ m.completed_at.strftime('%d %b %Y') if m.completed_at else '—' }}</td>
+            <td>
+              <a href="{{ url_for('student.generate_quiz', module_id=m.module_id) }}" class="btn btn-outline btn-sm">Quiz</a>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" style="text-align:center;padding:1.5rem;color:#6B7280;">No completed modules yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Reading History -->
+  <div class="vs-card">
+    <div class="vs-card-header">
+      <strong>Reading Progress</strong>
+    </div>
+    <div class="vs-table-wrapper">
+      <table class="vs-table">
+        <thead>
+          <tr><th>Resource</th><th>Progress</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for r in reading_history %}
+          <tr>
+            <td><strong>{{ r.resource.title }}</strong></td>
+            <td style="width:140px;">
+              <div class="vs-progress">
+                <div class="vs-progress-bar" style="width: {{ r.reading_percentage }}%;"></div>
+              </div>
+              <small>{{ r.reading_percentage }}% (Page {{ r.current_page }}/{{ r.total_pages }})</small>
+            </td>
+            <td>
+              <a href="{{ url_for('student.reader', resource_id=r.resource_id) }}" class="btn btn-primary btn-sm">Resume</a>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" style="text-align:center;padding:1.5rem;color:#6B7280;">No reading history yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

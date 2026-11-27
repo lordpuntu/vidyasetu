@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="{{ g.lang | default('en') }}" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="{% block meta_description %}VidyaSetu – A digital learning platform for students of Classes 1 to 12.{% endblock %}" />
+  <meta name="robots" content="index, follow" />
+
+  <title>{% block title %}VidyaSetu{% endblock %} | VidyaSetu</title>
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icons/favicon.svg') }}" />
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}" />
+
+  <!-- Page-specific CSS -->
+  {% block extra_css %}{% endblock %}
+
+  <!-- CSRF meta for AJAX -->
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+</head>
+<body class="{% block body_class %}{% endblock %}">
+
+  <!-- ── Navbar ─────────────────────────────────────────────── -->
+  {% block navbar %}
+  <nav class="vs-navbar" role="navigation" aria-label="Main navigation">
+    <div class="vs-navbar-inner">
+      <a href="{{ url_for('public.index') }}" class="vs-brand" aria-label="VidyaSetu home">
+        <div class="vs-brand-icon" aria-hidden="true">V</div>
+        VidyaSetu
+      </a>
+
+      <!-- Hamburger button (mobile) -->
+      <button class="vs-hamburger" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <ul class="vs-nav-links" role="menubar">
+        {% if current_user.is_authenticated %}
+          {% if current_user.is_staff %}
+            <li><a href="{{ url_for('staff.dashboard') }}" role="menuitem">Dashboard</a></li>
+            <li><a href="{{ url_for('staff.resources') }}" role="menuitem">Resources</a></li>
+          {% else %}
+            <li><a href="{{ url_for('student.dashboard') }}" role="menuitem">Dashboard</a></li>
+            <li><a href="{{ url_for('student.library') }}" role="menuitem">Library</a></li>
+            <li><a href="{{ url_for('student.ai_tutor') }}" role="menuitem">AI Tutor</a></li>
+            <li><a href="{{ url_for('student.progress') }}" role="menuitem">My Progress</a></li>
+          {% endif %}
+        {% else %}
+          <li><a href="{{ url_for('public.index') }}" role="menuitem">Home</a></li>
+          <li><a href="{{ url_for('public.features') }}" role="menuitem">Features</a></li>
+          <li><a href="{{ url_for('public.about') }}" role="menuitem">About</a></li>
+          <li><a href="{{ url_for('public.contact') }}" role="menuitem">Contact</a></li>
+        {% endif %}
+      </ul>
+
+      <div class="vs-nav-actions">
+        {% if current_user.is_authenticated %}
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <div class="vs-avatar vs-avatar-md vs-avatar-blue" title="{{ current_user.full_name }}">
+              {{ current_user.initials }}
+            </div>
+            <div style="display:none;" class="d-flex" style="flex-direction:column">
+              <small style="font-weight:600;color:#1F2937;">{{ current_user.first_name }}</small>
+              <small style="color:#6B7280;font-size:0.75rem;">{{ current_user.role.display_name }}</small>
+            </div>
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-gray btn-sm">Sign Out</a>
+          </div>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline btn-sm">Sign In</a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Get Started</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+  {% endblock %}
+
+  <!-- ── Flash messages ─────────────────────────────────────── -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div style="max-width:1280px;margin:0 auto;padding:1rem 1.5rem 0;">
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}" role="alert">
+            <span>{{ message }}</span>
+            <button class="alert-close" aria-label="Close">✕</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- ── Page content ───────────────────────────────────────── -->
+  <main id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ── Footer ─────────────────────────────────────────────── -->
+  {% block footer %}
+  <footer class="vs-footer" role="contentinfo">
+    <div class="vs-footer-inner">
+      <div class="vs-footer-grid">
+        <div>
+          <a href="{{ url_for('public.index') }}" class="vs-footer-brand">
+            <div class="vs-brand-icon" style="background:linear-gradient(135deg,#2563EB,#7C3AED)">V</div>
+            VidyaSetu
+          </a>
+          <p class="vs-footer-desc">
+            An independent digital learning platform connecting students of Classes 1–12 to quality educational resources.
+          </p>
+        </div>
+        <div class="vs-footer-col">
+          <h4>Learn</h4>
+          <ul>
+            <li><a href="{{ url_for('public.features') }}">Features</a></li>
+            <li><a href="{{ url_for('auth.register') }}">Get Started</a></li>
+            <li><a href="{{ url_for('auth.login') }}">Sign In</a></li>
+          </ul>
+        </div>
+        <div class="vs-footer-col">
+          <h4>Platform</h4>
+          <ul>
+            <li><a href="{{ url_for('public.about') }}">About Us</a></li>
+            <li><a href="{{ url_for('public.contact') }}">Contact</a></li>
+          </ul>
+        </div>
+        <div class="vs-footer-col">
+          <h4>Legal</h4>
+          <ul>
+            <li><a href="{{ url_for('public.privacy') }}">Privacy Policy</a></li>
+            <li><a href="{{ url_for('public.terms') }}">Terms of Service</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="vs-footer-bottom">
+        <p style="margin:0;">
+          &copy; {{ now.year if now else '2025' }} VidyaSetu. All rights reserved.
+          VidyaSetu is an independent digital learning platform.
+        </p>
+        <p style="margin:0;font-size:0.75rem;opacity:0.6;">
+          Not affiliated with or endorsed by any government body or curriculum board.
+        </p>
+      </div>
+    </div>
+  </footer>
+  {% endblock %}
+
+  <!-- ── Scripts ────────────────────────────────────────────── -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,208 @@
+{% extends "student/base_student.html" %}
+{% block title %}AI Tutor – Personalized Learning{% endblock %}
+{% block content %}
+<div class="vs-page-header" style="margin-bottom:1rem;">
+  <h1 class="vs-page-title">AI Tutor 🤖</h1>
+  <p class="vs-page-subtitle">Ask questions and receive instant, step-by-step explanations verified against approved curriculum content.</p>
+</div>
+
+<div style="display:flex;gap:1.5rem;align-items:flex-start;height:calc(100vh - 220px);min-height:550px;">
+  <!-- Sidebar: Conversation History -->
+  <div class="vs-card" style="width:280px;height:100%;display:flex;flex-direction:column;flex-shrink:0;">
+    <div style="padding:1rem;border-bottom:1px solid #E5E7EB;">
+      <a href="{{ url_for('student.ai_tutor') }}" class="btn btn-primary btn-block btn-sm">➕ New Chat</a>
+    </div>
+    <div style="flex:1;overflow-y:auto;padding:0.5rem;">
+      <div style="font-size:0.75rem;font-weight:700;color:#9CA3AF;padding:0.5rem;text-transform:uppercase;">Recent Conversations</div>
+      <ul style="list-style:none;padding:0;margin:0;">
+        {% for c in recent_convs %}
+        <li style="margin-bottom:2px;">
+          <a href="{{ url_for('student.ai_tutor', c=c.id) }}"
+             style="display:block;padding:0.5rem 0.75rem;border-radius:6px;font-size:0.875rem;color:#374151;text-decoration:none;{% if active_conv and active_conv.id == c.id %}background:#DBEAFE;color:#1D4ED8;font-weight:600;{% endif %}">
+            💬 {{ c.title[:24] }}
+          </a>
+        </li>
+        {% else %}
+        <li style="padding:0.75rem;font-size:0.8125rem;color:#9CA3AF;">No conversations yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Main Chat Area -->
+  <div class="vs-card" style="flex:1;height:100%;display:flex;flex-direction:column;">
+    <!-- Controls header -->
+    <div style="padding:0.75rem 1.25rem;border-bottom:1px solid #E5E7EB;display:flex;justify-content:space-between;align-items:center;background:#F9FAFB;">
+      <div style="display:flex;gap:0.75rem;align-items:center;">
+        <span style="font-weight:600;font-size:0.9rem;">Response Language:</span>
+        <select id="langSelect" class="form-control form-select form-control-sm" style="width:160px;">
+          <option value="en" {% if user_lang=='en' %}selected{% endif %}>English</option>
+          <option value="kn" {% if user_lang=='kn' %}selected{% endif %}>ಕನ್ನಡ (Kannada)</option>
+          <option value="hi" {% if user_lang=='hi' %}selected{% endif %}>हिन्दी (Hindi)</option>
+          <option value="te" {% if user_lang=='te' %}selected{% endif %}>తెలుగు (Telugu)</option>
+          <option value="ta" {% if user_lang=='ta' %}selected{% endif %}>தமிழ் (Tamil)</option>
+        </select>
+      </div>
+      <div>
+        <span class="badge badge-success">✓ RAG Grounded</span>
+      </div>
+    </div>
+
+    <!-- Message Bubble Scroll Area -->
+    <div id="chatMessages" style="flex:1;overflow-y:auto;padding:1.5rem;display:flex;flex-direction:column;gap:1.25rem;">
+      {% if messages %}
+        {% for m in messages %}
+          {% if m.sender == 'student' %}
+          <div style="align-self:flex-end;max-width:75%;background:#2563EB;color:white;padding:0.875rem 1.25rem;border-radius:18px 18px 4px 18px;">
+            {{ m.content }}
+          </div>
+          {% else %}
+          <div style="align-self:flex-start;max-width:85%;background:#F3F4F6;color:#1F2937;padding:1.25rem;border-radius:18px 18px 18px 4px;border:1px solid #E5E7EB;line-height:1.7;">
+            {{ m.content | replace('\n', '<br>') | safe }}
+            
+            {% if m.retrieval_sources.count() > 0 %}
+            <div style="margin-top:0.75rem;padding-top:0.5rem;border-top:1px solid #E5E7EB;font-size:0.75rem;color:#6B7280;">
+              <strong>Verified Sources:</strong>
+              {% for s in m.retrieval_sources %}
+                <span class="badge badge-gray" style="margin-left:4px;">📖 {{ s.source_title }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+      <div style="text-align:center;margin:auto;max-width:480px;color:#6B7280;">
+        <div style="font-size:3.5rem;margin-bottom:1rem;">🤖</div>
+        <h3 style="font-size:1.25rem;color:#111827;font-weight:700;">Ask VidyaSetu AI Tutor</h3>
+        <p>Get clear, step-by-step explanations on any topic from your syllabus. Formatted in English, Kannada, Hindi, Telugu, or Tamil.</p>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center;margin-top:1rem;">
+          <button class="btn btn-sm btn-outline-gray prompt-suggestion">Explain Real Numbers in Class 10</button>
+          <button class="btn btn-sm btn-outline-gray prompt-suggestion">What is Ohm's Law and its formula?</button>
+          <button class="btn btn-sm btn-outline-gray prompt-suggestion">Summary of Life Processes</button>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Input Footer with STT (Voice Query) -->
+    <div style="padding:1rem 1.25rem;border-top:1px solid #E5E7EB;background:#FFF;display:flex;gap:0.75rem;align-items:center;">
+      <button id="voiceBtn" class="btn btn-outline-gray" style="border-radius:50%;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;" title="Voice Input (STT)">
+        🎤
+      </button>
+      <input type="text" id="promptInput" class="form-control" placeholder="Ask a question or topic from your curriculum..." style="height:44px;">
+      <button id="sendBtn" class="btn btn-primary" style="height:44px;padding:0 1.5rem;">Send 🚀</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const activeConvId = {{ active_conv.id if active_conv else 'null' }};
+const chatContainer = document.getElementById('chatMessages');
+
+function scrollToBottom() {
+  chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+scrollToBottom();
+
+function sendQuestion(text) {
+  if (!text.trim()) return;
+  const lang = document.getElementById('langSelect').value;
+
+  // Append user message immediately
+  const userDiv = document.createElement('div');
+  userDiv.style.cssText = "align-self:flex-end;max-width:75%;background:#2563EB;color:white;padding:0.875rem 1.25rem;border-radius:18px 18px 4px 18px;";
+  userDiv.innerText = text;
+  chatContainer.appendChild(userDiv);
+
+  // Append loading state
+  const tutorDiv = document.createElement('div');
+  tutorDiv.style.cssText = "align-self:flex-start;max-width:85%;background:#F3F4F6;color:#6B7280;padding:1.25rem;border-radius:18px;border:1px solid #E5E7EB;";
+  tutorDiv.innerText = "Consulting approved curriculum sources...";
+  chatContainer.appendChild(tutorDiv);
+  scrollToBottom();
+
+  fetch('/student/api/ai-tutor/ask', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content
+    },
+    body: JSON.stringify({
+      question: text,
+      conversation_id: activeConvId,
+      language: lang
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    tutorDiv.innerHTML = data.answer.replace(/\n/g, '<br>');
+    if (data.sources && data.sources.length) {
+      let srcHtml = '<div style="margin-top:0.75rem;padding-top:0.5rem;border-top:1px solid #E5E7EB;font-size:0.75rem;color:#6B7280;"><strong>Verified Sources:</strong>';
+      data.sources.forEach(s => {
+        srcHtml += `<span class="badge badge-gray" style="margin-left:4px;">📖 ${s.title}</span>`;
+      });
+      srcHtml += '</div>';
+      tutorDiv.innerHTML += srcHtml;
+    }
+    scrollToBottom();
+  })
+  .catch(err => {
+    tutorDiv.innerText = "An error occurred while synthesizing the explanation. Please try again.";
+  });
+}
+
+document.getElementById('sendBtn').addEventListener('click', () => {
+  const input = document.getElementById('promptInput');
+  const txt = input.value;
+  input.value = '';
+  sendQuestion(txt);
+});
+
+document.getElementById('promptInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    document.getElementById('sendBtn').click();
+  }
+});
+
+document.querySelectorAll('.prompt-suggestion').forEach(btn => {
+  btn.addEventListener('click', () => {
+    sendQuestion(btn.innerText);
+  });
+});
+
+// Speech-to-Text (STT) integration
+const voiceBtn = document.getElementById('voiceBtn');
+if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const recognition = new SpeechRecognition();
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  voiceBtn.addEventListener('click', () => {
+    recognition.lang = document.getElementById('langSelect').value === 'kn' ? 'kn-IN' :
+                       document.getElementById('langSelect').value === 'hi' ? 'hi-IN' :
+                       document.getElementById('langSelect').value === 'te' ? 'te-IN' :
+                       document.getElementById('langSelect').value === 'ta' ? 'ta-IN' : 'en-IN';
+    recognition.start();
+    voiceBtn.style.background = '#FEE2E2';
+    voiceBtn.innerText = '🔴';
+  });
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    document.getElementById('promptInput').value = transcript;
+    voiceBtn.style.background = '';
+    voiceBtn.innerText = '🎤';
+  };
+
+  recognition.onerror = () => {
+    voiceBtn.style.background = '';
+    voiceBtn.innerText = '🎤';
+  };
+} else {
+  voiceBtn.disabled = true;
+  voiceBtn.title = "Speech recognition not supported in this browser";
+}
+</script>
+{% endblock %}

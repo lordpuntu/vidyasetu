@@ -1,0 +1,102 @@
+{% extends "student/base_student.html" %}
+{% block title %}Digital Library{% endblock %}
+{% block content %}
+<div class="vs-page-header">
+  <h1 class="vs-page-title">Digital Library</h1>
+  <p class="vs-page-subtitle">Access verified textbooks, chapter notes, worksheets, and model question papers.</p>
+</div>
+
+<!-- Class & Stream Filter -->
+<div style="display:flex;gap:0.5rem;overflow-x:auto;padding-bottom:1rem;margin-bottom:1rem;">
+  {% for c in classes %}
+  <a href="{{ url_for('student.library', class=c.class_number) }}"
+     class="btn btn-sm {% if selected_class and selected_class.class_number == c.class_number %}btn-primary{% else %}btn-outline-gray{% endif %}"
+     style="border-radius:999px;">
+    {{ c.name }}
+  </a>
+  {% endfor %}
+</div>
+
+<!-- Search & Filters Strip -->
+<div class="vs-card" style="margin-bottom:1.5rem;padding:1rem;">
+  <form method="GET" action="{{ url_for('student.library') }}" style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+    <input type="hidden" name="class" value="{{ selected_class.class_number if selected_class else 10 }}">
+    
+    <div style="flex:2;min-width:220px;">
+      <input type="text" name="q" class="form-control" placeholder="Search textbooks, topics, or formulas..." value="{{ search_q }}">
+    </div>
+
+    <div style="flex:1;min-width:140px;">
+      <select name="type" class="form-control form-select">
+        <option value="">All Resource Types</option>
+        <option value="textbook" {% if selected_type=='textbook' %}selected{% endif %}>Textbooks</option>
+        <option value="notes" {% if selected_type=='notes' %}selected{% endif %}>Chapter Notes</option>
+        <option value="worksheet" {% if selected_type=='worksheet' %}selected{% endif %}>Worksheets</option>
+        <option value="previous_paper" {% if selected_type=='previous_paper' %}selected{% endif %}>Previous Papers</option>
+      </select>
+    </div>
+
+    <div style="flex:1;min-width:130px;">
+      <select name="lang" class="form-control form-select">
+        <option value="">All Languages</option>
+        <option value="en" {% if selected_lang=='en' %}selected{% endif %}>English</option>
+        <option value="kn" {% if selected_lang=='kn' %}selected{% endif %}>ಕನ್ನಡ (Kannada)</option>
+        <option value="hi" {% if selected_lang=='hi' %}selected{% endif %}>हिन्दी (Hindi)</option>
+        <option value="te" {% if selected_lang=='te' %}selected{% endif %}>తెలుగు (Telugu)</option>
+        <option value="ta" {% if selected_lang=='ta' %}selected{% endif %}>தமிழ் (Tamil)</option>
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">🔍 Search</button>
+  </form>
+</div>
+
+<!-- Resource Grid -->
+<div class="vs-grid vs-grid-3" style="gap:1.25rem;">
+  {% for r in resources %}
+  <div class="vs-card" style="display:flex;flex-direction:column;">
+    <div style="height:120px;background:linear-gradient(135deg, #1E3A8A, #2563EB);display:flex;align-items:center;justify-content:center;color:white;font-size:3rem;position:relative;">
+      <span>📖</span>
+      <span class="badge badge-warning" style="position:absolute;top:10px;right:10px;text-transform:capitalize;">{{ r.resource_type }}</span>
+    </div>
+    <div class="vs-card-body" style="flex:1;display:flex;flex-direction:column;">
+      <div style="font-size:0.75rem;color:#6B7280;margin-bottom:0.25rem;">
+        {{ r.subject.name if r.subject else 'General' }} &bull; Class {{ r.school_class.class_number }} &bull; {{ r.language | upper }}
+      </div>
+      <h3 style="font-size:1.05rem;font-weight:700;margin:0 0 0.5rem;color:#111827;">{{ r.title }}</h3>
+      <p style="font-size:0.875rem;color:#4B5563;flex:1;margin-bottom:1rem;">{{ r.description[:120] }}...</p>
+      
+      <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid #F3F4F6;padding-top:0.75rem;">
+        <a href="{{ url_for('student.reader', resource_id=r.id) }}" class="btn btn-primary btn-sm">Read Online 📖</a>
+        <button onclick="toggleBookmark({{ r.id }}, this)" class="btn btn-outline-gray btn-sm" title="Bookmark">
+          {{ '★ Saved' if r.id in bookmarked_ids else '☆ Save' }}
+        </button>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div style="grid-column:1 / -1;text-align:center;padding:3rem 1rem;background:white;border-radius:12px;border:1px solid #E5E7EB;">
+    <div style="font-size:3rem;">📚</div>
+    <h3>No resources found matching the criteria</h3>
+    <p style="color:#6B7280;">Try choosing a different class, subject or search keyword.</p>
+  </div>
+  {% endfor %}
+</div>
+
+<script>
+function toggleBookmark(resourceId, btn) {
+  fetch('/student/bookmark/toggle/' + resourceId, {
+    method: 'POST',
+    headers: {'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content}
+  })
+  .then(res => res.json())
+  .then(data => {
+    if(data.status === 'added') {
+      btn.innerText = '★ Saved';
+    } else {
+      btn.innerText = '☆ Save';
+    }
+  });
+}
+</script>
+{% endblock %}

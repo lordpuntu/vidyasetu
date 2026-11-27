@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Features{% endblock %}
+{% block content %}
+<section class="vs-hero" style="padding:3rem 1.5rem;">
+  <h1 class="vs-hero-title" style="font-size:2.25rem;">Platform Features</h1>
+  <p class="vs-hero-subtitle">Everything built into VidyaSetu for a complete learning experience.</p>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="vs-grid vs-grid-2" style="gap:2rem;align-items:start;">
+
+      {% for icon, title, points in [
+        ('📚', 'Digital Library', ['Textbooks and e-books for Classes 1–12', 'Chapter notes and study materials', 'Worksheets and practice questions', 'Previous-year and model papers', 'Organised by class → subject → chapter → topic']),
+        ('🎥', 'Video Lectures', ['Class-wise and subject-wise videos', 'Chapter and topic-level filtering', 'Continue watching from where you stopped', 'Language filter and thumbnail previews']),
+        ('🤖', 'AI Tutor', ['Ask any subject question in natural language', 'Get step-by-step explanations', 'Responses based on approved educational content', 'Conversation history and follow-up questions', 'Support for all five languages']),
+        ('📝', 'Personalised Quizzes', ['Generated from the exact module you completed', 'Multiple Choice, True/False and Fill-in-the-Blank', 'Three difficulty levels', 'Detailed score with explanations', 'Weak topic identification and revision suggestions']),
+        ('🔊', 'Audio Learning', ['Listen to textbook content and explanations', 'Upload and approve audio lessons', 'Playback speed control and sentence replay', 'Resume audio where you left off']),
+        ('🌐', 'Five-Language Support', ['English, Kannada, Hindi, Telugu and Tamil', 'Interface translation for all pages', 'Multilingual educational resources', 'Speech recognition and text-to-speech per language']),
+        ('📊', 'Progress Tracking', ['Module completion status', 'Reading and video watch percentage', 'Subject-wise and chapter-wise progress', 'Quiz performance history and weak topics']),
+        ('🏫', 'Staff & School Management', ['Unified portal for teachers and administrators', 'Resource upload and approval workflow', 'School-level student and teacher management', 'Platform analytics and audit logs']),
+      ] %}
+      <div class="vs-card">
+        <div class="vs-card-header">
+          <span style="font-size:1.5rem;margin-right:0.75rem;">{{ icon }}</span>
+          <strong style="font-size:1.125rem;">{{ title }}</strong>
+        </div>
+        <div class="vs-card-body">
+          <ul style="list-style:none;padding:0;margin:0;">
+            {% for point in points %}
+            <li style="display:flex;align-items:flex-start;gap:0.5rem;margin-bottom:0.5rem;font-size:0.9375rem;color:#374151;">
+              <span style="color:#2563EB;flex-shrink:0;">✓</span> {{ point }}
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% endfor %}
+
+    </div>
+    <div class="text-center mt-4">
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Get Started Free</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

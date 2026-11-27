@@ -1,0 +1,120 @@
+{% extends "student/base_student.html" %}
+{% block title %}{{ resource.title }} – PDF Reader{% endblock %}
+{% block content %}
+<div style="margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+  <div>
+    <a href="{{ url_for('student.library') }}" style="font-size:0.875rem;color:#6B7280;">← Back to Library</a>
+    <h1 style="font-size:1.35rem;font-weight:800;color:#111827;margin:0.25rem 0 0;">{{ resource.title }}</h1>
+  </div>
+  <div style="display:flex;gap:0.5rem;align-items:center;">
+    <span class="badge badge-primary">Class {{ resource.school_class.class_number }}</span>
+    <span class="badge badge-secondary">{{ resource.subject.name if resource.subject else '' }}</span>
+    <button id="bmBtn" class="btn btn-outline-gray btn-sm">
+      {{ '★ Bookmarked' if is_bookmarked else '☆ Bookmark' }}
+    </button>
+  </div>
+</div>
+
+<div class="vs-card" style="display:flex;flex-direction:column;min-height:650px;">
+  <!-- Reader Top Toolbar -->
+  <div style="background:#F9FAFB;padding:0.75rem 1rem;border-bottom:1px solid #E5E7EB;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+    <div style="display:flex;gap:0.5rem;align-items:center;">
+      <button id="prevBtn" class="btn btn-sm btn-outline-gray">◀ Prev</button>
+      <span style="font-size:0.875rem;font-weight:600;">
+        Page <span id="curPage">{{ progress.current_page }}</span> of <span id="totPage">{{ progress.total_pages }}</span>
+      </span>
+      <button id="nextBtn" class="btn btn-sm btn-outline-gray">Next ▶</button>
+    </div>
+
+    <!-- Reading Progress Bar -->
+    <div style="flex:1;max-width:240px;margin:0 1rem;">
+      <div class="vs-progress">
+        <div id="progBar" class="vs-progress-bar" style="width: {{ progress.reading_percentage }}%;"></div>
+      </div>
+      <div style="text-align:center;font-size:0.75rem;color:#6B7280;margin-top:2px;">
+        <span id="pctLabel">{{ progress.reading_percentage }}</span>% completed
+      </div>
+    </div>
+
+    <div style="display:flex;gap:0.5rem;">
+      <button id="ttsBtn" class="btn btn-sm btn-primary">🔊 Read Aloud (TTS)</button>
+    </div>
+  </div>
+
+  <!-- Document Viewer Area -->
+  <div id="contentViewer" style="flex:1;padding:2.5rem;background:#FFF;line-height:1.8;font-size:1.05rem;color:#1F2937;overflow-y:auto;max-height:550px;">
+    <h3>{{ resource.title }}</h3>
+    <hr style="margin:1rem 0;border:0;border-top:1px solid #E5E7EB;" />
+    
+    <div id="pageText">
+      {% if resource.extracted_text %}
+        {{ resource.extracted_text | replace('\n', '<br>') | safe }}
+      {% else %}
+        <p>Welcome to <strong>{{ resource.title }}</strong>.</p>
+        <p>This chapter explores core scientific and mathematical concepts structured strictly according to the curriculum guidelines.</p>
+        <p>Ensure you review every theorem, examine worked examples, and summarize each rule in your notebook.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+let currentPage = {{ progress.current_page }};
+const totalPages = {{ progress.total_pages }};
+const resourceId = {{ resource.id }};
+
+function saveProgress(page) {
+  fetch('/student/api/reading-progress', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content
+    },
+    body: JSON.stringify({resource_id: resourceId, page: page, time_spent: 10})
+  })
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById('curPage').innerText = page;
+    document.getElementById('progBar').style.width = data.percentage + '%';
+    document.getElementById('pctLabel').innerText = data.percentage;
+  });
+}
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  if (currentPage < totalPages) {
+    currentPage++;
+    saveProgress(currentPage);
+  }
+});
+
+document.getElementById('prevBtn').addEventListener('click', () => {
+  if (currentPage > 1) {
+    currentPage--;
+    saveProgress(currentPage);
+  }
+});
+
+document.getElementById('ttsBtn').addEventListener('click', () => {
+  const text = document.getElementById('pageText').innerText;
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 0.95;
+    window.speechSynthesis.speak(utterance);
+  } else {
+    alert("Text-to-speech is not supported by your browser.");
+  }
+});
+
+document.getElementById('bmBtn').addEventListener('click', function() {
+  fetch('/student/bookmark/toggle/' + resourceId, {
+    method: 'POST',
+    headers: {'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').content}
+  })
+  .then(res => res.json())
+  .then(data => {
+    this.innerText = data.status === 'added' ? '★ Bookmarked' : '☆ Bookmark';
+  });
+});
+</script>
+{% endblock %}

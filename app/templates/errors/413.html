@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}File Too Large (413){% endblock %}
+{% block content %}
+<div class="container section" style="text-align:center;max-width:600px;">
+  <div class="vs-card" style="padding:3rem 2rem;">
+    <div style="font-size:3.5rem;margin-bottom:1rem;">⚠️</div>
+    <h1 style="font-size:1.75rem;font-weight:800;color:#111827;margin-bottom:0.75rem;">Upload Exceeds Size Limit</h1>
+    <p style="color:#6B7280;margin-bottom:2rem;">
+      The file uploaded exceeds our maximum allowed size constraint (50MB). Please compress the document or video and try again.
+    </p>
+    <a href="javascript:history.back()" class="btn btn-primary">Go Back</a>
+  </div>
+</div>
+{% endblock %}

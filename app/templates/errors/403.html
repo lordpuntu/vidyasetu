@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Access Denied (403){% endblock %}
+{% block content %}
+<div class="container section" style="text-align:center;max-width:600px;">
+  <div class="vs-card" style="padding:3rem 2rem;">
+    <div style="font-size:3.5rem;margin-bottom:1rem;">🚫</div>
+    <h1 style="font-size:1.75rem;font-weight:800;color:#111827;margin-bottom:0.75rem;">Access Denied</h1>
+    <p style="color:#6B7280;margin-bottom:2rem;">
+      You do not have permission to view or perform actions on this page. If you believe this is an error, please check your assigned role or contact your administrator.
+    </p>
+    {% if current_user.is_authenticated %}
+      {% if current_user.is_staff %}
+        <a href="{{ url_for('staff.dashboard') }}" class="btn btn-primary">Return to Staff Dashboard</a>
+      {% else %}
+        <a href="{{ url_for('student.dashboard') }}" class="btn btn-primary">Return to Student Dashboard</a>
+      {% endif %}
+    {% else %}
+      <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Sign In</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

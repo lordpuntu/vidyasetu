@@ -1,0 +1,59 @@
+{% extends "student/base_student.html" %}
+{% block title %}Take Quiz – {{ quiz.title }}{% endblock %}
+{% block content %}
+<div class="vs-page-header">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <h1 class="vs-page-title">{{ quiz.title }}</h1>
+      <p class="vs-page-subtitle">Answer the questions below based on your completed study module.</p>
+    </div>
+    <div style="background:#FEF3C7;color:#92400E;padding:0.5rem 1rem;border-radius:8px;font-weight:700;">
+      ⏱️ Total Questions: {{ questions | length }} &bull; Passing: 60%
+    </div>
+  </div>
+</div>
+
+<form method="POST" action="{{ url_for('student.submit_quiz', attempt_id=attempt.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="time_taken" id="timeTaken" value="45">
+
+  <div style="display:flex;flex-direction:column;gap:1.5rem;">
+    {% for q in questions %}
+    <div class="vs-card">
+      <div class="vs-card-header" style="background:#F9FAFB;">
+        <strong>Question {{ loop.index }} of {{ questions | length }}</strong>
+        <span class="badge badge-gray">{{ q.marks }} mark</span>
+      </div>
+      <div class="vs-card-body">
+        <p style="font-size:1.1rem;font-weight:600;color:#111827;margin-bottom:1.25rem;">
+          {{ q.prompt }}
+        </p>
+
+        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+          {% for opt in q.options %}
+          <label style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1rem;border:1.5px solid #E5E7EB;border-radius:8px;cursor:pointer;transition:all 0.15s ease;">
+            <input type="radio" name="q_{{ q.id }}" value="{{ opt.id }}" style="width:18px;height:18px;accent-color:#2563EB;" required>
+            <span style="font-size:1rem;color:#374151;">{{ opt.option_text }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+    <div style="text-align:center;margin:1.5rem 0;">
+      <button type="submit" class="btn btn-primary btn-lg" style="padding:0.875rem 3rem;">
+        Submit Quiz for Immediate Evaluation 🎯
+      </button>
+    </div>
+  </div>
+</form>
+
+<script>
+let seconds = 0;
+setInterval(() => {
+  seconds++;
+  document.getElementById('timeTaken').value = seconds;
+}, 1000);
+</script>
+{% endblock %}

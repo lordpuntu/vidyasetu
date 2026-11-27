@@ -1,0 +1,34 @@
+{% extends "student/base_student.html" %}
+{% block title %}Audio Learning{% endblock %}
+{% block content %}
+<div class="vs-page-header">
+  <h1 class="vs-page-title">Audio Learning</h1>
+  <p class="vs-page-subtitle">Listen to curriculum summaries and audio lessons in your preferred language.</p>
+</div>
+
+<div class="vs-grid vs-grid-2" style="gap:1.5rem;">
+  {% for a in audios %}
+  <div class="vs-card">
+    <div class="vs-card-body" style="display:flex;gap:1.25rem;align-items:center;">
+      <div style="width:64px;height:64px;background:#EDE9FE;color:#7C3AED;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0;">
+        🎧
+      </div>
+      <div style="flex:1;">
+        <span class="badge badge-secondary" style="margin-bottom:0.25rem;">Class {{ a.class_id }} &bull; {{ a.language | upper }}</span>
+        <h3 style="font-size:1.1rem;font-weight:700;margin:0 0 0.25rem;color:#111827;">{{ a.title }}</h3>
+        <p style="font-size:0.875rem;color:#6B7280;margin-bottom:0.75rem;">{{ a.description }}</p>
+        
+        <audio controls style="width:100%;height:36px;">
+          <source src="{{ a.audio_file_path }}" type="audio/mpeg">
+          Your browser does not support audio playback.
+        </audio>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div style="grid-column:1/-1;text-align:center;padding:3rem;background:#fff;border-radius:12px;">
+    <h3>No audio lessons available yet.</h3>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
